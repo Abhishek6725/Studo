@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}Bulk Operations - Studo{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Bulk Operations</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title">Bulk Student Upload</h5>
+            </div>
+            <div class="card-body">
+                <p>Upload a CSV file to add multiple students at once.</p>
+                
+                <div class="alert alert-info">
+                    <h6>CSV Format Required:</h6>
+                    <code>
+                        student_id,first_name,last_name,date_of_birth,grade,parent_name,parent_email,parent_phone,address
+                    </code>
+                </div>
+
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="students_file" class="form-label">Select CSV File</label>
+                        <input type="file" class="form-control" id="students_file" name="students_file" accept=".csv">
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-upload"></i> Upload Students
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title">Sample CSV File</h5>
+            </div>
+            <div class="card-body">
+                <p>Download this sample CSV file to understand the required format:</p>
+                <pre class="bg-light p-3 rounded">
+student_id,first_name,last_name,date_of_birth,grade,parent_name,parent_email,parent_phone,address
+STU001,John,Doe,2008-05-15,8,Robert Doe,robert@email.com,1234567890,123 Main St
+STU002,Jane,Smith,2009-03-20,7,Lisa Smith,lisa@email.com,0987654321,456 Oak Ave
+STU003,Michael,Johnson,2007-11-10,9,David Johnson,david@email.com,5551234567,789 Pine Rd</pre>
+                
+                <a href="#" class="btn btn-outline-success" id="downloadSample">
+                    <i class="fas fa-download"></i> Download Sample CSV
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('downloadSample').addEventListener('click', function(e) {
+    e.preventDefault();
+    
+    const csvContent = `student_id,first_name,last_name,date_of_birth,grade,parent_name,parent_email,parent_phone,address
+STU001,John,Doe,2008-05-15,8,Robert Doe,robert@email.com,1234567890,123 Main St
+STU002,Jane,Smith,2009-03-20,7,Lisa Smith,lisa@email.com,0987654321,456 Oak Ave
+STU003,Michael,Johnson,2007-11-10,9,David Johnson,david@email.com,5551234567,789 Pine Rd`;
+    
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.setAttribute('hidden', '');
+    a.setAttribute('href', url);
+    a.setAttribute('download', 'students_sample.csv');
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+});
+</script>
+{% endblock %}
